@@ -24,6 +24,11 @@ public final class LootInventory {
     private static final int LOOT_VARP = 5413;
     private static final int INVENTORY_ID = 773;
     private static final Pattern ALL_PATTERN = Pattern.compile("^(.*)$");
+    // Footer buttons (Loot All / Loot Custom) moved from 1622 to 1678 DROPLOG in game build 952.
+    private static final int DROPLOG_INTERFACE = 1678;
+    private static final int LOOT_ALL_COMPONENT = 24;    // 1678:24 LOOT_ALL_BUTTON_CLICK (109969432)
+    private static final int LOOT_CUSTOM_COMPONENT = 22; // 1678:22 LOOT_CUSTOM_BUTTON_CLICK (109969430)
+    // 1622:5 is ITEM_LAYER (the item cells) in the build 952 layout (was 1622:11).
     static final Inventory LOOT_INVENTORY = new Inventory(INVENTORY_ID, LOOT_INTERFACE, 5, i -> i + 1);
 
     private LootInventory() {
@@ -153,6 +158,7 @@ public final class LootInventory {
         if (!isOpen()) {
             return true;
         }
+        // Build 952 removed the 1622 close button; with none found this returns false and the window stays open.
         final var button = ComponentQuery.newQuery(LOOT_INTERFACE).option("Close").results().first();
         return button != null && button.interact("Close") && Execution.delayUntil(RandomGenerator.nextInt(600, 1800), () -> !LootInventory.isOpen());
     }
@@ -228,16 +234,16 @@ public final class LootInventory {
 
     public static boolean lootAll() {
 //        var component = ComponentQuery.newQuery(LOOT_INTERFACE).type(Component.Type.TEXT.getOpcode()).text("Loot All", String::contentEquals).results().first();
-        var component = ComponentQuery.newQuery(LOOT_INTERFACE).type(0).componentIndex(21).results().first();
+        var component = ComponentQuery.newQuery(DROPLOG_INTERFACE).componentIndex(LOOT_ALL_COMPONENT).results().first();
         return isOpen() && component != null && component.interact(1) && Execution.delay(RandomGenerator.nextInt(1500, 3000));
 //        return MiniMenu.interact(ComponentAction.COMPONENT.getType(), 1, -1, 106299414) && Execution.delay(RandomGenerator.nextInt(200, 400));
     }
 
     public static boolean lootCustom() {
-        var component = ComponentQuery.newQuery(LOOT_INTERFACE).type(Component.Type.TEXT.getOpcode()).text("Loot Custom", String::contentEquals).results().first();
+        var component = ComponentQuery.newQuery(DROPLOG_INTERFACE).componentIndex(LOOT_CUSTOM_COMPONENT).results().first();
         if (component != null && isOpen()) {
             int quantity = getQuantity();
-            return component.interact("Select") && Execution.delayUntil(RandomGenerator.nextInt(1500, 3000), () -> getQuantity() == quantity);
+            return component.interact(1) && Execution.delayUntil(RandomGenerator.nextInt(1500, 3000), () -> getQuantity() == quantity);
         }
         return false;
     }
