@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "net.botwithus.xapi"
-version = "1.2.15"
+version = "1.2.16"
 
 repositories {
     mavenLocal()
